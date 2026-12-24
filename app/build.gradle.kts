@@ -32,6 +32,19 @@ android {
         // فعال می‌شود. بیلد عادی (از جمله بیلد رسمی گیت‌هاب) همیشه قفل است.
         buildConfigField("boolean", "MODDED", moddedBuild.toString())
     }
+    // دو خروجی جدا برای دو فروشگاه: هر بیلد فقط بنر و لینک فروشگاه خودش را دارد
+    // (کافه‌بازار ← بنر کافه‌بازار، مایکت ← بنر مایکت) تا قوانین هر فروشگاه رعایت شود.
+    flavorDimensions += "store"
+    productFlavors {
+        create("bazaar") {
+            dimension = "store"
+            buildConfigField("String", "PROMO_STORE", "\"bazaar\"")
+        }
+        create("myket") {
+            dimension = "store"
+            buildConfigField("String", "PROMO_STORE", "\"myket\"")
+        }
+    }
     buildFeatures { buildConfig = true }
     buildTypes {
         release {

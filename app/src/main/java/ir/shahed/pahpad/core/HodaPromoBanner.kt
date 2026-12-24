@@ -1,24 +1,29 @@
 package ir.shahed.pahpad.core
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.net.Uri
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
+import ir.shahed.pahpad.BuildConfig
 import ir.shahed.pahpad.MainActivity
 
 /**
  * کارتِ معرفی برنامهٔ «هدا — همراه معنوی روزانه» (اثر خود سازنده).
  *
  * کاملاً آفلاین است: هیچ درخواست شبکه‌ای ندارد و تصویرش داخل خود APK است
- * (assets/gfx/hoda_banner.png). از پایین صفحه بالا می‌آید، چند ثانیه
- * می‌ماند و خودش برمی‌گردد؛ دو دکمه دارد: «بستن» و «دیگر نشان نده».
+ * (assets/gfx/hoda_banner.jpg؛ هر فروشگاه بنر خودش را دارد). از پایین صفحه
+ * بالا می‌آید، چند ثانیه می‌ماند و خودش برمی‌گردد؛ دو دکمه دارد: «بستن» و
+ * «دیگر نشان نده». زدن روی تصویر، صفحهٔ برنامه در همان فروشگاه را باز می‌کند
+ * (اول دیپ‌لینک فروشگاه، اگر نصب نبود لینک وب همان فروشگاه).
  *
  * اگر تصویر نهایی هنوز در assets نباشد، یک نسخهٔ متنیِ سادهٔ همان کارت
  * کشیده می‌شود تا همه‌چیز بدون آن هم کار کند.
@@ -26,8 +31,9 @@ import ir.shahed.pahpad.MainActivity
 class HodaPromoBanner(private val game: MainActivity) : View(game) {
 
     companion object {
-        const val ASSET = "gfx/hoda_banner.png"
+        const val ASSET = "gfx/hoda_banner.jpg"
         const val VISIBLE_MS = 6_000L
+        const val HODA_PACKAGE = "com.hoda.hoda"
         private const val SLIDE_MS = 220L
     }
 
@@ -80,6 +86,23 @@ class HodaPromoBanner(private val game: MainActivity) : View(game) {
         postDelayed({ dismiss() }, VISIBLE_MS)
     }
 
+    private fun tryOpen(uri: String): Boolean = try {
+        val i = Intent(Intent.ACTION_VIEW, Uri.parse(uri))
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        game.startActivity(i)
+        true
+    } catch (e: Exception) {
+        false
+    }
+
+    /** زدن روی بنر: اول خود فروشگاه (اگر نصب باشد)، وگرنه نسخهٔ وب همان فروشگاه. */
+    private fun openStore() {
+        game.audio.click()
+        val store = BuildConfig.PROMO_STORE
+        if (tryOpen(StoreLinks.deep(store, HODA_PACKAGE)) ||
+            tryOpen(StoreLinks.web(store, HODA_PACKAGE))) dismiss()
+    }
+
     private fun dismiss() {
         if (closed) return
         closed = true
@@ -106,6 +129,8 @@ class HodaPromoBanner(private val game: MainActivity) : View(game) {
                     } else if (closeRect.contains(e.x, e.y)) {
                         game.audio.click()
                         dismiss()
+                    } else if (e.y < height - barH) {
+                        openStore()
                     }
                 }
                 return true

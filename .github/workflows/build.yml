@@ -82,25 +82,29 @@ jobs:
         shell: bash
         run: |
           shopt -s nullglob
-          apks=(app/build/outputs/apk/release/*.apk)
-          (( ${#apks[@]} > 0 )) || { echo 'No release APK was produced'; exit 1; }
+          apks=(app/build/outputs/apk/*/release/*.apk)
+          (( ${#apks[@]} == 2 )) || { echo "Expected 2 release APKs (bazaar + myket), got ${#apks[@]}"; exit 1; }
           for apk in "${apks[@]}"; do
             bytes=$(stat -c '%s' "$apk")
             echo "$(basename "$apk"): $bytes bytes"
           done
 
-      - name: Rename APK
+      - name: Rename APKs (یکی برای هر فروشگاه)
         run: |
           mkdir -p out
-          APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
-          cp "$APK" "out/pahpad-shahed-v${{ steps.ver.outputs.name }}.apk"
+          for store in bazaar myket; do
+            APK=$(find app/build/outputs/apk -path "*${store}*" -name "*.apk" | head -1)
+            [ -n "$APK" ] || { echo "No APK for $store"; exit 1; }
+            cp "$APK" "out/pahpad-shahed-v${{ steps.ver.outputs.name }}-${store}.apk"
+          done
+          ls -la out/
 
       - name: Build modded APK (all unlocked)
         if: ${{ inputs.modded == true }}
         run: |
-          gradle clean assembleRelease -Pmodded=true --no-daemon "-Dorg.gradle.jvmargs=-Xmx3g"
+          gradle clean assembleBazaarRelease -Pmodded=true --no-daemon "-Dorg.gradle.jvmargs=-Xmx3g"
           mkdir -p out
-          APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
+          APK=$(find app/build/outputs/apk -name "*.apk" | head -1)
           cp "$APK" "out/pahpad-v${{ steps.ver.outputs.name }}-test.apk"
           ls -la out/
 
@@ -118,7 +122,9 @@ jobs:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: ${{ steps.ver.outputs.name }}
           body_path: CHANGES-${{ steps.ver.outputs.name }}-FA.md
-          files: out/pahpad-shahed-v${{ steps.ver.outputs.name }}.apk
+          files: |
+            out/pahpad-shahed-v${{ steps.ver.outputs.name }}-bazaar.apk
+            out/pahpad-shahed-v${{ steps.ver.outputs.name }}-myket.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
