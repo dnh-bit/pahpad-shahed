@@ -50,16 +50,16 @@ jobs:
 
       - name: Regression tests
         run: |
-          gradle testDebugUnitTest --no-daemon "-Dorg.gradle.jvmargs=-Xmx3g" --continue || true
+          gradle testBazaarDebugUnitTest testMyketDebugUnitTest --no-daemon "-Dorg.gradle.jvmargs=-Xmx3g" --continue || true
           find app/build/test-results -name '*.xml' | while read f; do
             echo "===== $f"
             cat "$f"
           done
-          gradle testDebugUnitTest --no-daemon "-Dorg.gradle.jvmargs=-Xmx3g"
+          gradle testBazaarDebugUnitTest testMyketDebugUnitTest --no-daemon "-Dorg.gradle.jvmargs=-Xmx3g"
 
       - name: Render screens (visual QA)
         run: |
-          gradle testDebugUnitTest --tests '*ScreenshotTest*' --no-daemon "-Dorg.gradle.jvmargs=-Xmx3g" || true
+          gradle testBazaarDebugUnitTest --tests '*ScreenshotTest*' --no-daemon "-Dorg.gradle.jvmargs=-Xmx3g" || true
           ls -la app/build/screens/ 2>/dev/null || echo "no screens"
 
       - name: Upload rendered screens
