@@ -2,9 +2,7 @@ package ir.shahed.pahpad.screens
 
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.widget.Toast
 import ir.shahed.pahpad.MainActivity
-import ir.shahed.pahpad.core.AdManager
 import ir.shahed.pahpad.core.BaseScreen
 import ir.shahed.pahpad.core.Fa
 import ir.shahed.pahpad.core.Theme
@@ -33,9 +31,12 @@ class ResultScreen(
     private val nextLevel = if (mode == MissionMode.STORY) Levels.next(level) else null
     private val rules = res.starRules()
 
-    /** برای سیاست تبلیغ در MainActivity — باخت/لغو، بدون باز کردن کل نتیجه */
-    val lost: Boolean get() = !res.success
+    /** برای سیاست کارت معرفی هدا در MainActivity */
+    val won: Boolean get() = res.success
     val aborted: Boolean get() = res.aborted
+    /** شمارهٔ ترتیبی مرحله در داستان (۱ برای اولین مرحله)؛ حالت‌های دیگر = ۰ */
+    val storyOrdinal: Int
+        get() = if (mode == MissionMode.STORY) Levels.all.indexOfFirst { it.id == level.id } + 1 else 0
 
     private val again = UiButton("تلاش مجدد", Theme.AMBER) {
         // از صفحهٔ آماده‌سازی برو تا لگ فریم اول برنگردد.
@@ -47,29 +48,6 @@ class ResultScreen(
         else game.show(ChapterSelectScreen(game))
     }
     private val menu = UiButton("منوی اصلی", Theme.TEXT_DIM) { game.show(MainMenuScreen(game)) }
-
-    /** پاداش ویدیویی فقط برای ماموریت ناموفق — بونوس سکه برای تمدید مهمات/سوخت */
-    private val bonus = UiButton("تماشای ویدیو ← ۱۰ سکه", Theme.VIOLET) { claimBonus() }
-    private var bonusClaimed = false
-    private var adInFlight = false
-
-    private fun claimBonus() {
-        if (bonusClaimed || adInFlight) return
-        adInFlight = true
-        AdManager.showRewarded(game) {
-            post {
-                adInFlight = false
-                bonusClaimed = true
-                bonus.visible = false
-                save.addCoins(10)
-                audio.beep(880f, 140, 0.45f)
-                if (game.currentScreen() === this) {
-                    if (vw > 0f && vh > 0f) layoutUi(vw, vh)
-                    Toast.makeText(game, "۱۰ سکه هدیه اضافه شد ✦", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-    }
 
     private var revealed = 0
     private var revealTimer = 0f
@@ -85,10 +63,9 @@ class ResultScreen(
     private val steps = rules.size + rows.size
 
     init {
-        buttons.addAll(listOf(next, again, menu, bonus))
+        buttons.addAll(listOf(next, again, menu))
         next.visible = res.success && nextLevel != null
         if (!next.visible) next.enabled = false
-        bonus.visible = !bonusClaimed && !res.success && AdManager.isRewardedAdReady()
     }
 
     override fun onBack(): Boolean {
@@ -101,7 +78,6 @@ class ResultScreen(
         if (next.visible) shown.add(next)
         shown.add(again)
         shown.add(menu)
-        if (bonus.visible) shown.add(bonus)
         val bw = w * 0.22f
         val bh = dp(44f)
         val y = h - dp(58f)
@@ -111,12 +87,6 @@ class ResultScreen(
     }
 
     override fun update(dt: Float) {
-        // دکمهٔ پاداش فقط دو شرط: ماموریت ناموفق + ویدیویی باکش
-        val wantBonus = !bonusClaimed && !res.success && AdManager.isRewardedAdReady()
-        if (bonus.visible != wantBonus) {
-            bonus.visible = wantBonus
-            if (vw > 0f && vh > 0f) layoutUi(vw, vh)
-        }
         revealTimer += dt
         if (revealTimer > 0.22f && revealed < steps) {
             revealed++

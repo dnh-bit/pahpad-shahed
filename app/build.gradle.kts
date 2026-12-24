@@ -82,9 +82,8 @@ android {
         }
     }
 }
-// Native Android Canvas only; ad SDK = Tapsell Plus (mavenCentral)
+// Native Android Canvas only; بدون هیچ SDK تبلیغاتی — کاملاً آفلاین
 dependencies {
-    implementation("ir.tapsell.plus:tapsell-plus-sdk-android:2.3.3")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
 }

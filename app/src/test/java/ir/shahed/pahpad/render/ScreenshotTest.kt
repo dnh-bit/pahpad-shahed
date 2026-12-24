@@ -70,7 +70,7 @@ class ScreenshotTest {
 
     @Test
     fun renderAllScreens() {
-        // MainActivity در onCreate سراغ Tapsell/Play Services می‌رود که در
+        // MainActivity در onCreate سراغ سخت‌افزار/صدا می‌رود که در
         // محیط تست موجود نیست؛ صفحه‌ها فقط save/audio/show می‌خواهند، پس
         // همان دو فیلد را دستی پر می‌کنیم و onCreate را اجرا نمی‌کنیم.
         val activity = Robolectric.buildActivity(MainActivity::class.java).get()

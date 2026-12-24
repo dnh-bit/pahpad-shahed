@@ -4,7 +4,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import ir.shahed.pahpad.MainActivity
-import ir.shahed.pahpad.core.AdManager
 import ir.shahed.pahpad.core.BaseScreen
 import ir.shahed.pahpad.core.Fa
 import ir.shahed.pahpad.core.Theme
@@ -75,28 +74,6 @@ class ShopScreen(
         layoutUi(vw, vh)
     }
 
-    private val bonus = UiButton("تماشای ویدیو ← ۱۰ سکه", Theme.VIOLET) { claimBonus() }
-    private var bonusClaimed = false
-    private var adInFlight = false
-
-    private fun claimBonus() {
-        if (bonusClaimed || adInFlight) return
-        adInFlight = true
-        AdManager.showRewarded(game) {
-            post {
-                adInFlight = false
-                bonusClaimed = true
-                save.addCoins(10)
-                audio.beep(880f, 140, 0.45f)
-                if (game.currentScreen() === this) {
-                    say("+۱۰ سکه هدیهٔ ویدیو اضافه شد")
-                    refresh()
-                    if (vw > 0f && vh > 0f) layoutUi(vw, vh)
-                }
-            }
-        }
-    }
-
     private var message: String? = null
     private var messageTime = 0f
 
@@ -134,7 +111,6 @@ class ShopScreen(
         }
         // دکمه‌های اسکرول‌شونده فقط از طریق viewport در onTouchUp هندل می‌شوند تا بخش بریده‌شده خارج از کادر کلیک نشود
         buttons.add(back)
-        buttons.add(bonus)
         refresh()
     }
 
@@ -236,8 +212,6 @@ class ShopScreen(
         scrollY = scrollY.coerceIn(0f, maxScroll)
         placeAll()
 
-        bonus.visible = !bonusClaimed && AdManager.isRewardedAdReady()
-        bonus.set(viewport.left, h - dp(44f), dp(186f), dp(32f))
         back.label = if (detail != null) "فهرست پهبادها" else "بازگشت"
         val backW = if (detail != null) dp(132f) else dp(96f)
         back.set(viewport.right - backW, h - dp(44f), backW, dp(32f))
@@ -349,11 +323,6 @@ class ShopScreen(
             messageTime -= dt
             if (messageTime <= 0f) message = null
         }
-        // تبلیغ جایزه‌ای ممکن است بعد از ورود به فروشگاه آماده شود؛
-        // نمایان بودن دکمهٔ بونوس فقط موقع چیدمان چک می‌شد و اگر تبلیغ
-        // دیر می‌رسید، دکمه تا ورود بعدی ظاهر نمی‌شد.
-        val wantBonus = !bonusClaimed && AdManager.isRewardedAdReady()
-        if (bonus.visible != wantBonus) bonus.visible = wantBonus
     }
 
     // ------------------------------------------------------------ رسم
@@ -579,7 +548,6 @@ class ShopScreen(
         }
 
         ui.button(c, back)
-        if (bonus.visible) ui.button(c, bonus)
 
         message?.let {
             val a = (messageTime / 0.6f).coerceIn(0f, 1f)

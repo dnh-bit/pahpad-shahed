@@ -4,7 +4,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import ir.shahed.pahpad.MainActivity
-import ir.shahed.pahpad.core.AdManager
 import ir.shahed.pahpad.core.BaseScreen
 import ir.shahed.pahpad.core.Theme
 import ir.shahed.pahpad.core.UiButton
@@ -51,6 +50,7 @@ class SettingsScreen(game: MainActivity) : BaseScreen(game) {
     }
 
     // ── برنامه ──
+    private val promo = UiButton("کارت معرفی هدا", Theme.AMBER) { save.promoOn = !save.promoOn; refresh() }
     private val about = UiButton("درباره", Theme.BLUE) { game.show(InfoPages.about(game)) }
     private val privacy = UiButton("حریم خصوصی", Theme.BLUE) { game.show(InfoPages.privacy(game)) }
 
@@ -58,7 +58,7 @@ class SettingsScreen(game: MainActivity) : BaseScreen(game) {
 
     private val audioItems = listOf(sound, vibrate, control, invert, hints)
     private val gfxItems = listOf(quality, effects, fps, showFps)
-    private val appItems = listOf(about, privacy)
+    private val appItems = listOf(promo, about, privacy)
     private val items = audioItems + gfxItems + listOf(reset) + appItems
 
 
@@ -85,6 +85,7 @@ class SettingsScreen(game: MainActivity) : BaseScreen(game) {
         fps.subLabel = if (save.frameCap == 0) "۳۰ فریم" else "۶۰ فریم"
         showFps.subLabel = if (save.showFps) "روشن" else "خاموش"
         reset.subLabel = if (confirmReset) "برای تایید دوباره بزنید" else "همهٔ ستاره‌ها و سکه‌ها"
+        promo.subLabel = if (save.promoOn) "نمایش" else "پنهان"
     }
 
     override fun onBack(): Boolean {
@@ -261,6 +262,5 @@ class SettingsScreen(game: MainActivity) : BaseScreen(game) {
             ui.text(c, "کیفیت پایین‌تر = حرکت روان‌تر روی گوشی‌های قدیمی",
                 vw / 2f, vh - dp(40f), dp(10f), Theme.TEXT_FAINT)
         }
-        ui.text(c, "شبکهٔ تبلیغ: " + AdManager.status(), vw / 2f, vh - dp(18f), dp(9.5f), Theme.TEXT_FAINT)
     }
 }

@@ -253,6 +253,27 @@ class SaveManager(context: Context) {
         get() = sp.getBoolean("gfx_fps_show", false)
         set(v) = sp.edit().putBoolean("gfx_fps_show", v).apply()
 
+    // ------------------------------------------------------------ معرفی هدا
+
+    /** نمایش کارت معرفی «هدا» در پایان بعضی مراحل (آفلاین، بدون شبکه) */
+    var promoOn: Boolean
+        get() = sp.getBoolean("promo_on", true)
+        set(v) = sp.edit().putBoolean("promo_on", v).apply()
+
+    /** چند بار تا حالا نشان داده شده (سقف کل) */
+    var promoShown: Int
+        get() = sp.getInt("promo_shown", 0)
+        set(v) = sp.edit().putInt("promo_shown", v.coerceAtLeast(0)).apply()
+
+    var promoLastMs: Long
+        get() = sp.getLong("promo_last_ms", 0L)
+        set(v) = sp.edit().putLong("promo_last_ms", v).apply()
+
+    /** شمارهٔ ترتیبی مرحله‌ای که آخرین بار کارت را دید (برای جلوگیری از تکرار) */
+    var promoLastOrdinal: Int
+        get() = sp.getInt("promo_last_ordinal", 0)
+        set(v) = sp.edit().putInt("promo_last_ordinal", v).apply()
+
     var callSign: String
         get() = sp.getString("callsign", "اپراتور") ?: "اپراتور"
         set(v) = sp.edit().putString("callsign", v).apply()

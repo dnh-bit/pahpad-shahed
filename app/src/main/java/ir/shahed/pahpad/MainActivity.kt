@@ -7,10 +7,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
-import ir.shahed.pahpad.core.AdManager
 import ir.shahed.pahpad.core.BaseScreen
 import ir.shahed.pahpad.core.GameAudio
 import ir.shahed.pahpad.core.Gfx
+import ir.shahed.pahpad.core.HodaPromoBanner
+import ir.shahed.pahpad.core.PromoPolicy
 import ir.shahed.pahpad.core.SaveManager
 import ir.shahed.pahpad.core.Theme
 import ir.shahed.pahpad.screens.ResultScreen
@@ -29,7 +30,9 @@ class MainActivity : Activity() {
 
     private lateinit var root: FrameLayout
     private var current: BaseScreen? = null
-    private var transitioning = false
+
+    private val promoPolicy = PromoPolicy()
+    private var promo: HodaPromoBanner? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,32 +57,45 @@ class MainActivity : Activity() {
         setContentView(root)
         immersive()
 
-        // تبلیغات (تپسل‌پلاس) — یک بار؛ پیش‌کش خارج از مسیر رندر
-        AdManager.setup(this)
-
         show(SplashScreen(this))
     }
 
     /** نمایش یک صفحه‌ی جدید و آزادسازی صفحه‌ی قبلی */
     fun show(screen: BaseScreen) {
         if (isFinishing || isDestroyed) return
-        // پایان ماموریت → خروج از صفحهٔ نتیجه: اینترستيشال با سقف نمایش،
-        // سپس جابه‌جایی صفحه؛ در آفلاین/عدم آمادگی مستقیم جابه‌جا می‌شود.
         val prev = current
-        if (prev is ResultScreen && screen !is ResultScreen) {
-            if (transitioning) return
-            transitioning = true
-            // سیاست: باخت → بنر آنی، هر چند برد → آنی ویدیو، لغو → هیچ
-            AdManager.onMissionFinished(this, lost = prev.lost, aborted = prev.aborted) {
-                reallyShow(screen)
-            }
-        } else {
-            reallyShow(screen)
-        }
+        reallyShow(screen)
+        // پایان ماموریت → خروج از صفحهٔ نتیجه: شاید کارت معرفی «هدا»
+        if (prev is ResultScreen) maybeShowPromo(prev)
+    }
+
+    /** کارت معرفی هدا — فقط بعد از بردِ چند مرحلهٔ داستانی، کاملاً آفلاین. */
+    private fun maybeShowPromo(from: ResultScreen) {
+        val now = System.currentTimeMillis()
+        if (!promoPolicy.shouldShow(
+                won = from.won,
+                aborted = from.aborted,
+                storyOrdinal = from.storyOrdinal,
+                enabled = save.promoOn,
+                shownCount = save.promoShown,
+                lastShownMs = save.promoLastMs,
+                lastShownOrdinal = save.promoLastOrdinal,
+                nowMs = now,
+            )) return
+        val rw = root.width.toFloat()
+        val rh = root.height.toFloat()
+        if (rw <= 0f || rh <= 0f) return
+        save.promoShown = save.promoShown + 1
+        save.promoLastMs = now
+        save.promoLastOrdinal = from.storyOrdinal
+        promo?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        val card = HodaPromoBanner(this)
+        val (cw, ch) = card.sizeFor(rw, rh)
+        card.begin(root, cw, ch)
+        promo = card
     }
 
     private fun reallyShow(screen: BaseScreen) {
-        transitioning = false
         if (isFinishing || isDestroyed) return
         current?.let {
             it.stopLoop()
