@@ -23,8 +23,8 @@ android {
         resValue("string", "app_name", if (testBuild) "پهپاد شاهد تست" else "پهپاد شاهد")
         minSdk = 24
         targetSdk = 34
-        versionCode = 31
-        versionName = "0.3.1"
+        versionCode = 32
+        versionName = "0.3.2"
         resourceConfigurations += listOf("fa")
 
         // حالت مود: همهٔ مراحل و پهبادها باز؛ فقط با
