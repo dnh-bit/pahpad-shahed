@@ -39,10 +39,14 @@ android {
         create("bazaar") {
             dimension = "store"
             buildConfigField("String", "PROMO_STORE", "\"bazaar\"")
+            buildConfigField("String", "PROMO_DEEP", "\"bazaar://details?id=com.hoda.hoda\"")
+            buildConfigField("String", "PROMO_WEB", "\"https://cafebazaar.ir/app/com.hoda.hoda\"")
         }
         create("myket") {
             dimension = "store"
             buildConfigField("String", "PROMO_STORE", "\"myket\"")
+            buildConfigField("String", "PROMO_DEEP", "\"myket://details?id=com.hoda.hoda\"")
+            buildConfigField("String", "PROMO_WEB", "\"https://myket.ir/app/com.hoda.hoda\"")
         }
     }
     buildFeatures { buildConfig = true }

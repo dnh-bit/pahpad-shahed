@@ -98,9 +98,9 @@ class HodaPromoBanner(private val game: MainActivity) : View(game) {
     /** زدن روی بنر: اول خود فروشگاه (اگر نصب باشد)، وگرنه نسخهٔ وب همان فروشگاه. */
     private fun openStore() {
         game.audio.click()
-        val store = BuildConfig.PROMO_STORE
-        if (tryOpen(StoreLinks.deep(store, HODA_PACKAGE)) ||
-            tryOpen(StoreLinks.web(store, HODA_PACKAGE))) dismiss()
+        // لینک‌ها از BuildConfig همان طعم می‌آیند؛ پس در APK هر فروشگاه
+        // اصلاً رشتهٔ فروشگاه دیگر وجود ندارد (نه فقط استفاده نمی‌شود).
+        if (tryOpen(BuildConfig.PROMO_DEEP) || tryOpen(BuildConfig.PROMO_WEB)) dismiss()
     }
 
     private fun dismiss() {
